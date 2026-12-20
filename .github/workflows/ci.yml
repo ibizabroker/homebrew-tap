@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tap this repo
+        run: |
+          brew tap ibizabroker/tap "$GITHUB_WORKSPACE"
+          brew trust ibizabroker/tap
+      - name: Audit the cask
+        run: brew audit --cask --tap ibizabroker/tap
+      - name: Style the cask
+        run: brew style --cask ibizabroker/tap/bum-a-reel
