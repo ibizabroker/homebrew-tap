@@ -5,8 +5,11 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  cask:
+  tap:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -14,7 +17,12 @@ jobs:
         run: |
           brew tap ibizabroker/tap "$GITHUB_WORKSPACE"
           brew trust ibizabroker/tap
-      - name: Audit the cask
-        run: brew audit --cask --tap ibizabroker/tap
-      - name: Style the cask
-        run: brew style --cask ibizabroker/tap/bum-a-reel
+      - name: Audit the formulae and casks
+        run: brew audit --tap ibizabroker/tap
+      - name: Style the formulae and casks
+        run: brew style ibizabroker/tap
+      - name: Install and test pitwall
+        if: hashFiles('Formula/pitwall.rb') != ''
+        run: |
+          brew install ibizabroker/tap/pitwall
+          brew test ibizabroker/tap/pitwall
